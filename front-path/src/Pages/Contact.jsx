@@ -1,36 +1,41 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import herocta from "../assets/heroctaContact.jpg"
-import { FaFacebookSquare , FaInstagram } from "react-icons/fa";
+import { FaFacebookSquare, FaInstagram } from "react-icons/fa";
 import {
   FaLinkedin,
   FaPhone,
   FaMapMarkedAlt,
 } from "react-icons/fa"
-import form from 'react'
 import { useState } from 'react';
 
 const Contact = () => {
   const [result, setResult] = useState("");
- const onSubmit = async (event) => {
+
+  const onSubmit = async (event) => {
     event.preventDefault();
     setResult("Sending....");
     const formData = new FormData(event.target);
     formData.append("access_key", "406dde71-1892-48ad-99be-98fd257f01c1");
 
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      body: formData
-    });
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData
+      });
 
-    const data = await response.json();
-    if (data.success) {
-      setResult("Form Submitted Successfully");
-      event.target.reset();
-    } else {
+      const data = await response.json();
+      if (data.success) {
+        setResult("Form Submitted Successfully");
+        event.target.reset();
+      } else {
+        setResult("Error");
+      }
+    } catch (err) {
       setResult("Error");
     }
   };
+
   return (
     <>
       {/* HERO SECTION */}
@@ -172,8 +177,11 @@ const Contact = () => {
             {/* SOCIALS */}
             <div className="flex items-center gap-5 mt-8">
 
+              {/* Corrigé : pointait vers formsubmit.co au lieu d'Instagram */}
               <a
-                href="https://formsubmit.co/tonmail@gmail.com"
+                href="https://www.instagram.com/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl text-white hover:bg-sky-500 transition"
               >
                 <FaInstagram />
@@ -181,6 +189,8 @@ const Contact = () => {
 
               <a
                 href="https://www.facebook.com/?locale=fr_FR"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl text-white hover:bg-sky-500 transition"
               >
                 <FaFacebookSquare />
@@ -261,10 +271,30 @@ const Contact = () => {
 
               <button
                 type="submit"
-                className="px-6 py-4 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-white font-semibold"
+                disabled={result === "Sending...."}
+                className="px-6 py-4 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
-                Envoyer
+                {result === "Sending...." ? "Envoi en cours..." : "Envoyer"}
               </button>
+
+              {/* Message de statut - manquait dans le code original */}
+              {result && (
+                <p
+                  className={`text-center text-sm font-medium mt-1 ${
+                    result === "Form Submitted Successfully"
+                      ? "text-teal-400"
+                      : result === "Sending...."
+                      ? "text-slate-400"
+                      : "text-red-400"
+                  }`}
+                >
+                  {result === "Form Submitted Successfully"
+                    ? "✓ Votre message a bien été envoyé, nous vous répondrons rapidement !"
+                    : result === "Sending...."
+                    ? "Envoi en cours..."
+                    : "✗ Une erreur est survenue, veuillez réessayer."}
+                </p>
+              )}
 
             </form>
 

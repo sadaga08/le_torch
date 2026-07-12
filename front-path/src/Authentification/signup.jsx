@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaPlus, FaMinus } from "react-icons/fa6";
+import { FaPlus, FaMinus, FaEye, FaEyeSlash } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import Aboutus from "../assets/Aboutus.png";
-import {inscription} from "../api/articles"
+import { inscription } from "../api/articles"
+
 const Signup = () => {
     const [pseudo, setPseudo] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [erreur, setErreur] = useState('');
     const [succes, setSucces] = useState('');
     const [loading, setLoading] = useState(false);
@@ -27,12 +31,24 @@ const Signup = () => {
         e.preventDefault();
         setErreur('');
         setSucces('');
+
+        // Vérification de la confirmation de mot de passe
+        if (password !== confirmPassword) {
+            setErreur("Les mots de passe ne correspondent pas.");
+            return;
+        }
+
+        if (password.length < 6) {
+            setErreur("Le mot de passe doit contenir au moins 6 caractères.");
+            return;
+        }
+
         setLoading(true);
 
         try {
             const data = await inscription(pseudo, email, password);
             setSucces("Compte créé avec succès ! Redirection...");
-            setTimeout(() => navigate('//Authentification/Login'), 2000); 
+            setTimeout(() => navigate('//Authentification/Login'), 2000);
         } catch (err) {
             setErreur("Cet email est déjà utilisé ou une erreur est survenue.");
         } finally {
@@ -72,14 +88,61 @@ const Signup = () => {
                                 required
                                 className='w-full p-4 rounded-xl border-2 text-white border-slate-300 focus:border-teal-400 focus:outline-none transition duration-300 mb-4'
                             />
-                            <input
-                                type="password"
-                                placeholder='Mot de passe'
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                className='w-full p-4 rounded-xl border-2 text-white border-slate-300 focus:border-teal-400 focus:outline-none transition duration-300 mb-4'
-                            />
+
+                            {/* Mot de passe */}
+                            <div className='relative mb-4'>
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder='Mot de passe'
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    className='w-full p-4 pr-12 rounded-xl border-2 text-white border-slate-300 focus:border-teal-400 focus:outline-none transition duration-300'
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(prev => !prev)}
+                                    className='absolute top-1/2 right-4 -translate-y-1/2 text-slate-300 hover:text-teal-400 transition-colors duration-200'
+                                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                                    tabIndex={-1}
+                                >
+                                    {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                                </button>
+                            </div>
+
+                            {/* Confirmation du mot de passe */}
+                            <div className='relative mb-4'>
+                                <input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    placeholder='Confirmer le mot de passe'
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    required
+                                    className={`w-full p-4 pr-12 rounded-xl border-2 text-white focus:outline-none transition duration-300 ${
+                                        confirmPassword && password !== confirmPassword
+                                            ? 'border-red-400 focus:border-red-400'
+                                            : 'border-slate-300 focus:border-teal-400'
+                                    }`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(prev => !prev)}
+                                    className='absolute top-1/2 right-4 -translate-y-1/2 text-slate-300 hover:text-teal-400 transition-colors duration-200'
+                                    aria-label={showConfirmPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                                    tabIndex={-1}
+                                >
+                                    {showConfirmPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                                </button>
+                            </div>
+
+                            {/* Indicateur de correspondance en temps réel */}
+                            {confirmPassword && (
+                                <p className={`text-sm mb-4 ${password === confirmPassword ? 'text-teal-400' : 'text-red-400'}`}>
+                                    {password === confirmPassword
+                                        ? "✓ Les mots de passe correspondent"
+                                        : "✗ Les mots de passe ne correspondent pas"}
+                                </p>
+                            )}
 
                             {/* Messages feedback */}
                             {erreur && <p className='text-red-400 text-sm text-center mb-4'>{erreur}</p>}
@@ -93,7 +156,7 @@ const Signup = () => {
                                 {loading ? "Inscription..." : "S'inscrire"}
                             </button>
 
-                           
+
                         </div>
                          <div className='text-center items-center justify-center  mt-14'>
                                 <Link to="/Authentification/login">
@@ -141,7 +204,9 @@ const Signup = () => {
                             </AnimatePresence>
                         </motion.div>
                     ))}
+                   
                 </div>
+               
             </div>
         </>
     );

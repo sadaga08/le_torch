@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoArrowRight } from "react-icons/go";
 import Accueil from "../../assets/Accueil.png"
+import openspaceImg from "../../assets/openspace.jpg"
 
 import {getVideos} from "../../api/articles";
 import Motif from './Motif';
@@ -159,6 +160,57 @@ const HomePage = () => {
     </div>
     <InfoCard/>
     <Motif/>
+ <section className="relative w-full rounded-2xl mt-24 p-6 md:p-10 lg:p-14 bg-gradient-to-br from-blue-800 via-cyan-600 to-sky-500 shadow-2xl shadow-slate-400/50 overflow-hidden">
+
+    {/* Décoration en fond */}
+    <div className="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+    <div className="absolute -bottom-20 -left-10 w-72 h-72 bg-cyan-300/10 rounded-full blur-3xl" />
+
+    <div className="relative grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+
+        {/* CONTENU */}
+        <div className="flex flex-col items-start justify-center gap-5">
+            <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-cyan-100 text-xs font-semibold tracking-wide uppercase px-4 py-1.5 rounded-full border border-white/20">
+                Rejoignez la communauté
+            </span>
+
+            <h2 className="text-2xl md:text-4xl font-extrabold text-white leading-tight">
+                Publiez vos propres articles et partagez vos expériences
+            </h2>
+
+            <p className="text-base md:text-lg text-slate-100/90 font-light leading-relaxed">
+                Avec notre plateforme, vous pouvez facilement publier vos propres articles et partager vos expériences avec la communauté universitaire. Que vous soyez étudiant, enseignant ou chercheur, votre voix compte et peut inspirer d'autres membres de la communauté.
+            </p>
+
+           <div className="flex flex-row items-center justify-start gap-4">
+             <Link
+                to="/PublierArticle"
+                className="group inline-flex items-center gap-2 bg-white text-blue-800 font-bold px-7 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-slate-50 mt-2"
+            >
+                Publier un article
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </Link>
+             <Link
+                to="/voirArticlePublier"
+                className="group inline-flex items-center gap-2 bg-white text-blue-800 font-bold px-7 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-slate-50 mt-2"
+            >
+                Voir les articles publiés
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </Link>
+           </div>
+        </div>
+
+        {/* IMAGE */}
+        <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/40 to-transparent rounded-2xl z-10" />
+            <img
+                src={openspaceImg}
+                alt="Open Space"
+                className="w-full h-72 md:h-96 object-cover rounded-2xl shadow-xl ring-1 ring-white/20"
+            />
+        </div>
+    </div>
+</section>
 
     </>
   );

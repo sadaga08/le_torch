@@ -118,6 +118,7 @@ const Actualite = () => {
                     </div>
                 </div>
             )}
+           
             <VideoCard />
         </>
   );
